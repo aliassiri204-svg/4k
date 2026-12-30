@@ -1,0 +1,10 @@
+{
+  "name": "وضوح 4K",
+  "short_name": "وضوح",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#eab308",
+  "lang": "ar",
+  "dir": "rtl"
+}

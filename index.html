@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#eab308" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>وضوح 4K — فحص وتجهيز</title>
+  <style>
+    :root {
+      --accent: #eab308;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .app { width: 100%; max-width: 460px; display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 10px;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+    .tab {
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .drop {
+      border: 2px dashed #475569;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-accent { background: var(--accent); color: #0f172a; }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-ghost { background: #0f172a; color: var(--ink); border: 1px solid #475569; }
+    .meta { font-size: 13px; color: var(--muted); line-height: 1.7; margin-top: 10px; }
+    .status-ok { color: var(--ok); font-weight: 700; }
+    .status-warn { color: var(--warn); font-weight: 700; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    input {
+      width: 100%;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--ink);
+    }
+    label { font-size: 12px; color: var(--muted); display: block; margin-top: 6px; }
+    video { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="top">
+        <strong id="brandTitle" style="font-size:18px;">وضوح 4K</strong>
+        <span class="pill">4K Audit</span>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-p="p1">1. اختيار</button>
+        <button class="tab" data-p="p2">2. فحص</button>
+        <button class="tab" data-p="p3">3. حفظ</button>
+      </div>
+    </div>
+
+    <div class="card panel active" id="p1">
+      <div class="drop" id="pickArea">اضغط لاختيار الفيديو من «الملفات»</div>
+      <input type="file" id="fileInput" accept="video/*" hidden />
+      <div class="meta" id="fileSummary">لم يتم اختيار ملف بعد.</div>
+      <video id="probe" muted playsinline preload="metadata"></video>
+    </div>
+
+    <div class="card panel" id="p2">
+      <div class="meta" id="auditBox">بانتظار فحص الفيديو...</div>
+      <label>بادئة الاسم</label>
+      <input id="prefixInput" value="READY_4K" />
+      <button class="btn btn-accent" id="makeReadyBtn" type="button">تجهيز رابط الحفظ (بدون ضغط داخل المتصفح)</button>
+    </div>
+
+    <div class="card panel" id="p3">
+      <div class="meta" id="saveBox">لا يوجد ملف جاهز بعد.</div>
+      <a class="btn btn-ok" id="dlLink" download>حفظ في «الملفات»</a>
+      <a class="btn btn-ghost" href="https://www.tiktok.com/tiktokstudio" target="_blank" rel="noopener">فتح TikTok Studio (فعّل سطح المكتب)</a>
+    </div>
+
+    <div class="card">
+      <strong>تخصيص محفوظ تلقائياً</strong>
+      <div class="grid">
+        <div>
+          <label>اسم الأداة</label>
+          <input id="nameInput" value="وضوح 4K" />
+        </div>
+        <div>
+          <label>لون التمييز</label>
+          <input type="color" id="colorInput" value="#eab308" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabs = [...document.querySelectorAll('.tab')];
+    const panels = [...document.querySelectorAll('.panel')];
+    const probe = document.getElementById('probe');
+    const fileInput = document.getElementById('fileInput');
+    const brandTitle = document.getElementById('brandTitle');
+    const fileSummary = document.getElementById('fileSummary');
+    const auditBox = document.getElementById('auditBox');
+    const prefixInput = document.getElementById('prefixInput');
+    const saveBox = document.getElementById('saveBox');
+    const dlLink = document.getElementById('dlLink');
+    const nameInput = document.getElementById('nameInput');
+    const colorInput = document.getElementById('colorInput');
+
+    let currentFile = null;
+    let specs = { w: 0, h: 0, dur: 0, mb: 0 };
+
+    const go = id => {
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.p === id));
+      panels.forEach(p => p.classList.toggle('active', p.id === id));
+    };
+    tabs.forEach(t => t.onclick = () => go(t.dataset.p));
+    document.getElementById('pickArea').onclick = () => fileInput.click();
+
+    const saved = JSON.parse(localStorage.getItem('wudooh_cfg') || '{}');
+    if (saved.name) { brandTitle.textContent = saved.name; nameInput.value = saved.name; }
+    if (saved.color) { document.documentElement.style.setProperty('--accent', saved.color); colorInput.value = saved.color; }
+    if (saved.prefix) { prefixInput.value = saved.prefix; }
+
+    function persist() {
+      localStorage.setItem('wudooh_cfg', JSON.stringify({
+        name: nameInput.value.trim() || 'وضوح 4K',
+        color: colorInput.value,
+        prefix: prefixInput.value.trim() || 'READY_4K'
+      }));
+    }
+    nameInput.oninput = () => { brandTitle.textContent = nameInput.value.trim() || 'وضوح 4K'; persist(); };
+    colorInput.oninput = () => { document.documentElement.style.setProperty('--accent', colorInput.value); persist(); };
+    prefixInput.oninput = persist;
+
+    fileInput.onchange = () => {
+      currentFile = fileInput.files[0];
+      if (!currentFile) return;
+      specs.mb = +(currentFile.size / 1048576).toFixed(1);
+      const url = URL.createObjectURL(currentFile);
+      probe.src = url;
+      probe.onloadedmetadata = () => {
+        specs.w = probe.videoWidth;
+        specs.h = probe.videoHeight;
+        specs.dur = Math.round(probe.duration || 0);
+        const is4k = Math.max(specs.w, specs.h) >= 2160;
+        const ratio = specs.h > specs.w ? 'عمودي (مناسب لتيك توك)' : 'أفقي';
+        fileSummary.innerHTML = `الاسم: <b>${currentFile.name}</b><br>الأبعاد: ${specs.w}×${specs.h} (${ratio}) • المدة: ${specs.dur}ث • الحجم: ${specs.mb} MB`;
+        auditBox.innerHTML = `
+          <div>الدقة: <b>${specs.w}×${specs.h}</b> ${is4k ? '<span class="status-ok">• 4K</span>' : '<span class="status-warn">• أقل من 4K</span>'}</div>
+          <div>الحجم: <b>${specs.mb} MB</b> ${specs.mb > 500 ? '<span class="status-warn">• كبير جداً (انتبه لانقطاع الرفع)</span>' : '<span class="status-ok">• مناسب</span>'}</div>
+          <div style="margin-top:6px;">ملاحظة: الصفحة تمرّر الملف دون ضغط محلي حتى لا تنهار ذاكرة Safari.</div>
+        `;
+        go('p2');
+      };
+    };
+
+    document.getElementById('makeReadyBtn').onclick = () => {
+      if (!currentFile) return go('p1');
+      const ext = (currentFile.name.split('.').pop() || 'mp4').toLowerCase();
+      const prefix = (prefixInput.value.trim() || 'READY_4K').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const outName = `${prefix}_${specs.w}x${specs.h}.${ext}`;
+      dlLink.href = URL.createObjectURL(currentFile);
+      dlLink.download = outName;
+      dlLink.textContent = `حفظ باسم ${outName}`;
